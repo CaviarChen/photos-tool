@@ -1,0 +1,2 @@
+# Surgery mode is tested and version-locked to this release.
+osxphotos==0.76.1

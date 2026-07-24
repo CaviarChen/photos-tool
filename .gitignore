@@ -1,0 +1,7 @@
+.DS_Store
+.venv/
+__pycache__/
+*.py[cod]
+
+# Generated archives contain user photo data and must not be committed.
+export/
