@@ -2,7 +2,8 @@
 
 `photos_raw_extractor.py` finds only Photos assets that contain a normal image
 plus an associated RAW file. Standalone RAW assets and assets without RAW data
-are skipped.
+are skipped. Paired assets remain candidates when they contain nondestructive
+Photos edits or adjustments.
 
 ## Environment setup
 
@@ -97,8 +98,9 @@ Apple Photos stores a RAW+JPEG pair as one Photos asset. Neither Photos nor
 `osxphotos` provides a supported operation to detach its RAW resource. This
 tool therefore includes an **unsupported and version-locked** surgery mode. It
 removes the RAW resource's database row and then removes the already archived
-RAW file from the library while leaving the Photos asset, JPEG, UUID, faces,
-albums, and metadata in place.
+RAW file from the library. It also clears Photos' RAW badge bit so the remaining
+asset is no longer displayed as JPEG+RAW. The Photos asset, JPEG, UUID, faces,
+albums, edits, adjustments, and metadata remain in place.
 
 This mode was tested only with:
 
@@ -112,7 +114,6 @@ commands can still run with a compatible newer version, but surgery cannot. It
 also refuses an asset if any of these conditions applies:
 
 - the RAW is selected as the original;
-- the asset has edits or adjustments;
 - the asset or resource has iCloud/shared state;
 - either original is missing, remote, or externally referenced;
 - the RAW resource layout differs from the tested single local subtype-17 row;
@@ -153,7 +154,7 @@ The apply command refuses to run if Photos or a background process has the
 target database open. Before changing anything it creates a consistent SQLite
 backup under `export/surgery-backups/`. It also writes
 `export/raw-surgery-state.json`, which contains the original resource rows and
-is required for verification and rollback.
+asset badge state and is required for verification and rollback.
 
 Verify again at any time:
 
@@ -178,8 +179,8 @@ source used to restore the exact RAW bytes:
 ```
 
 Rollback copies each checksum-verified RAW back to its original internal path,
-reinserts the exact saved resource row, runs SQLite integrity checks, and
-confirms that `osxphotos` once again reports a RAW pair.
+reinserts the exact saved resource row, restores the RAW badge bit, runs SQLite
+integrity checks, and confirms that `osxphotos` once again reports a RAW pair.
 
 ### Important boundary
 
